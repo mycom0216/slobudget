@@ -1,0 +1,12 @@
+[project]
+name = "slobudget"
+version = "0.1.0"
+description = "SloBudget - SLO 에러 버짓 계산기 (번 레이트 경고 + 소진 예측)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+slobudget = "slobudget.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

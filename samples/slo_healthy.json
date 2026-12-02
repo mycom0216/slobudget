@@ -1,0 +1,5 @@
+{
+  "name": "결제 API 가용성(정상)",
+  "target_percent": 99.9,
+  "window_days": 30
+}

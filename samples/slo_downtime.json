@@ -1,0 +1,5 @@
+{
+  "name": "배치 서비스 가용성(시간 기반)",
+  "target_percent": 99.9,
+  "window_days": 30
+}

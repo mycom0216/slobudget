@@ -20,8 +20,8 @@ def q(value: Decimal, places: int) -> Decimal:
     return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
-def _seconds(td: timedelta) -> int:
-    return td.days * 86400 + td.seconds
+def _seconds(td: timedelta) -> Decimal:
+    return Decimal(td.days * 86400 + td.seconds) + Decimal(td.microseconds).scaleb(-6)
 
 
 def _select(records: list[Record], as_of: datetime, seconds: int) -> list[Record]:
@@ -83,7 +83,7 @@ def _compute(records: list[Record], slo: SloConfig) -> dict:
         raise InputError("as_of 기준 윈도우 안에 레코드가 없습니다")
 
     first_start = sel[0].start
-    coverage = min(Decimal(1), Decimal(_seconds(as_of - first_start)) / Decimal(window_seconds))
+    coverage = min(Decimal(1), _seconds(as_of - first_start) / Decimal(window_seconds))
     equiv_total = window_minutes * allowed  # 윈도우 전체 버짓의 시간 환산(분)
 
     projected = False

@@ -134,6 +134,16 @@ class TestParser(unittest.TestCase):
                 with self.assertRaises(InputError):
                     parse_slo(bad)
 
+    def test_json_fields_keep_precision(self):
+        with tempfile.TemporaryDirectory() as d:
+            records = Path(d, "records.json")
+            records.write_text('[{"timestamp": "2026-11-01T00:00:00Z", '
+                               '"downtime_minutes": 0.1234567890123456789}]', encoding="utf-8")
+            self.assertEqual(load_records(records)[0].downtime_minutes, Decimal("0.1234567890123456789"))
+            config = Path(d, "slo.json")
+            config.write_text('{"window_days": 1, "target_percent": 99.9999999999999999}', encoding="utf-8")
+            self.assertEqual(load_slo(config).target_percent, Decimal("99.9999999999999999"))
+
     def test_float_target_is_exact_decimal(self):
         cfg = slo(99.9)
         self.assertEqual(cfg.target_percent, Decimal("99.9"))
@@ -167,6 +177,12 @@ class TestKnownBudgets(unittest.TestCase):
 
 
 class TestRequestBudget(unittest.TestCase):
+    def test_subsecond_as_of_does_not_divide_by_zero(self):
+        as_of = T0 + timedelta(microseconds=500_000)
+        result = compute(build_records(req_rows(1, 10)), slo(99.9, 1, as_of=as_of.isoformat()))
+        self.assertEqual(result["budget"]["total"], Decimal("1728.000"))
+        self.assertEqual(result["data"]["records_in_window"], 1)
+
     def test_half_consumed_exactly(self):
         # 720시간 x 10,000 = 7,200,000건, 허용 0.1% = 7,200건, 시간당 5건 실패 = 3,600건 = 50%
         r = compute(build_records(req_rows(720, 10000, lambda h: 5)), slo())

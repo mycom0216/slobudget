@@ -95,7 +95,7 @@ def _to_int(value, where: str) -> int:
 
 
 def _to_decimal(value, where: str) -> Decimal:
-    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
         raise InputError(f"{where}: 숫자여야 합니다 (값: {value!r})")
     try:
         d = Decimal(str(value).strip())
@@ -174,7 +174,7 @@ def load_records(path: str | Path) -> list[Record]:
     text = _read_text(path, "데이터 파일")
     if str(path).lower().endswith(".json"):
         try:
-            data = json.loads(text)
+            data = json.loads(text, parse_float=Decimal)
         except json.JSONDecodeError as e:
             raise InputError(f"데이터 JSON 파싱 실패: {e}") from None
         if isinstance(data, dict):
@@ -192,7 +192,7 @@ def load_records(path: str | Path) -> list[Record]:
 def load_slo(path: str | Path) -> SloConfig:
     text = _read_text(path, "SLO 설정 파일")
     try:
-        data = json.loads(text)
+        data = json.loads(text, parse_float=Decimal)
     except json.JSONDecodeError as e:
         raise InputError(f"SLO 설정 JSON 파싱 실패: {e}") from None
     return parse_slo(data)

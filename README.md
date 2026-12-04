@@ -43,7 +43,7 @@ python samples/make_samples.py   # 샘플 재생성(고정 시드)
 ```
 src/slobudget/   parser · calc · report · cli
 samples/         healthy/incident/downtime.csv, slo_*.json, make_samples.py
-tests/           test_slobudget.py (50개)
+tests/           test_slobudget.py (52개)
 docs/            요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도, 데이터정의서
 ```
 

@@ -146,6 +146,7 @@ def build_records(rows) -> list[Record]:
             rec = Record(start, interval, None, None, down)
         else:
             raise InputError(f"{where}: total_requests+failed_requests 또는 downtime_minutes가 필요합니다")
+        # 첫 행의 측정 단위가 전체 보고서의 단위를 결정한다. 실패 요청 수와 장애 시간을 한 분모에 억지로 섞지 않도록 이어지는 행도 동일 모드를 강제한다.
         if mode is None:
             mode = rec.mode
         elif mode != rec.mode:
@@ -154,6 +155,7 @@ def build_records(rows) -> list[Record]:
     if not records:
         raise InputError("레코드가 없습니다")
     records.sort(key=lambda r: r.start)
+    # 시작 시각 정렬 후 이웃 구간끼리 비교하면 겹치거나 중복된 표본을 찾을 수 있다. 바로 맞닿는 구간은 같은 시간을 두 번 세지 않는다.
     for a, b in zip(records, records[1:]):
         if b.start < a.end:
             raise InputError(

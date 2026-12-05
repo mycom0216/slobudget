@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"오류: {e}", file=sys.stderr)
         return 2
     print(to_json(result) if args.format == "json" else to_markdown(result), end="" if args.format == "md" else "\n")
+    # 예산·경보를 보고서로 출력하는 것과 호출자에게 비정상 종료를 알리는 것은 별개다. 설정한 단계의 이상 상태에서만 실패 신호를 보낸다.
     if args.fail_on != "none":
         if STATUS_ORDER.index(result["status"]) >= STATUS_ORDER.index(args.fail_on.upper()):
             return 1

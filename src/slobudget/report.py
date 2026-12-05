@@ -8,6 +8,7 @@ from decimal import Decimal
 
 def jsonable(obj):
     if isinstance(obj, Decimal):
+        # 계산 값의 십진 정밀도를 float로 다시 떨어뜨리지 않고, 지수 표기가 없는 문자열로 내보낸다. JSON 소비자는 이 필드를 숫자 문자열로 취급해야 한다.
         return format(obj, "f")
     if isinstance(obj, datetime):
         return obj.isoformat()

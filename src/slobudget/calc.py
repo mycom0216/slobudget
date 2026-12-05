@@ -20,6 +20,7 @@ def q(value: Decimal, places: int) -> Decimal:
     return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
+# 마이크로초를 정수에서 Decimal로 변환한다. 접수 시각이 초 경계에 못 미쳐도 정확한 관측 비율로 분모를 계산할 수 있다.
 def _seconds(td: timedelta) -> Decimal:
     return Decimal(td.days * 86400 + td.seconds) + Decimal(td.microseconds).scaleb(-6)
 
@@ -30,6 +31,7 @@ def _select(records: list[Record], as_of: datetime, seconds: int) -> list[Record
 
 
 def _burn_rate(sel: list[Record], mode: str, allowed: Decimal) -> Decimal:
+    # 요청 모드는 요청 실패율을, 시간 모드는 장애 시간의 비율을 분자로 쓴다. 둘 다 허용 오류율로 나누면 같은 burn-rate 의미가 된다.
     if mode == "request":
         total = sum(r.total_requests for r in sel)
         if total == 0:
@@ -58,6 +60,7 @@ def _eval_alert(records, mode, allowed, as_of, rule: AlertRule) -> dict:
     sel_short = _select(records, as_of, short_s) or [sel_long[-1]]
     burn_long = _burn_rate(sel_long, mode, allowed)
     burn_short = _burn_rate(sel_short, mode, allowed)
+    # 한쪽 구간의 순간 스파이크만으로는 경보를 올리지 않는다. 임계값 비교는 출력 자리수로 반올림하기 전 값으로 수행한다.
     firing = burn_long >= rule.threshold and burn_short >= rule.threshold
     covered = _seconds(as_of - sel_long[0].start) >= long_s
     return {**base, "burn_rate_long": q(burn_long, 4), "burn_rate_short": q(burn_short, 4),
@@ -103,6 +106,7 @@ def _compute(records: list[Record], slo: SloConfig) -> dict:
     consumed_pct = (consumed / budget_total * 100) if budget_total > 0 else Decimal(0)
 
     burn = _burn_rate(sel, mode, allowed)
+    # 소진 여부를 먼저 확인하고, 아직 남았다면 관측 추세가 허용 속도보다 빠를 때만 소진 시각을 추정한다.
     if consumed_pct >= 100:
         forecast = {"state": "EXHAUSTED", "days_until_exhaustion": None, "exhaustion_time": None}
     elif burn <= 1:
